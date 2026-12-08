@@ -3,79 +3,80 @@
 /*                                                        :::      ::::::::   */
 /*   ft_split.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: advasseu <advasseu@student.42.fr>          +#+  +:+       +#+        */
+/*   By: blume <blume@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 11:33:59 by advasseu          #+#    #+#             */
-/*   Updated: 2026/11/02 12:33:15 by advasseu         ###   ########.fr       */
+/*   Updated: 2026/12/08 14:48:59 by blume            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-static size_t	count_words(const char *s, char c)
+static int    ft_isspace(char c)
 {
-	size_t	count;
-
-	count = 0;
-	while (*s)
-	{
-		while (*s == c)
-			s++;
-		if (*s)
-			count++;
-		while (*s && *s != c)
-			s++;
-	}
-	return (count);
+    return (c == 32 || (c <= 13 && c >= 9));
 }
 
-static char	**free_tab(char **tab, size_t i)
+static int    count_words(char *str)
 {
-	while (i > 0)
-		free(tab[--i]);
-	free(tab);
-	return (NULL);
+    int    count;
+
+    count = 0;
+    while (*str)
+    {
+        while (*str && ft_isspace(*str))
+            str++;
+        if (*str && !ft_isspace(*str))
+        {
+            count++;
+            while (*str && !ft_isspace(*str))
+                str++;
+        }
+    }
+    return (count);
 }
 
-static char	**malloc_tab(const char *s, char c)
+static char    *malloc_word(char *str)
 {
-	char	**lst;
+    char    *word;
+    int        i;
 
-	if (!s)
-		return (NULL);
-	lst = (char **)malloc((count_words(s, c) + 1) * sizeof(char *));
-	if (!lst)
-		return (NULL);
-	return (lst);
+    i = 0;
+    while (str[i] && !ft_isspace(str[i]))
+        i++;
+    word = (char *) malloc(sizeof(char) * (i + 1));
+    i = 0;
+    while (str[i] && !ft_isspace(str[i]))
+    {
+        word[i] = str[i];
+        i++;
+    }
+    word[i] = '\0';
+    return (word);
 }
 
-char	**ft_split(char const *s, char c)
+char    **ft_split(char *str)
 {
-	char	**lst;
-	size_t	word_len;
-	size_t	i;
+    char    **arr;
+    int        i;
 
-	lst = malloc_tab(s, c);
-	if (!lst)
-		return (NULL);
-	i = 0;
-	while (*s)
-	{
-		while (*s == c)
-			s++;
-		if (*s)
-		{
-			if (!ft_strchr(s, c))
-				word_len = ft_strlen(s);
-			else
-				word_len = ft_strchr(s, c) - s;
-			lst[i] = ft_substr(s, 0, word_len);
-			if (!lst[i++])
-				return (free_tab(lst, i - 1));
-			s += word_len;
-		}
-	}
-	return (lst[i] = NULL, lst);
+    i = 0;
+    arr = NULL;
+    arr = malloc(sizeof(char *) * (count_words(str) + 1));
+    while (*str)
+    {
+        while (*str && ft_isspace(*str))
+            str++;
+        if (*str && !ft_isspace(*str))
+        {
+            arr[i] = malloc_word(str);
+            i++;
+            while (*str && !ft_isspace(*str))
+                str++;
+        }
+    }
+    arr[i] = NULL;
+    return (arr);
 }
 
 // int main(void)
